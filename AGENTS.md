@@ -33,8 +33,8 @@ tables equal what the pinned files give). The tests read the downloaded
 data when it is present (test262, the JSON-Schema-Test-Suite, the UCD;
 `tools/fetch_*.sh`) and print a note when it is not, and
 `ES_REGEX_REQUIRE_DATA=1` makes its absence a failure; the differential
-suite against V8 runs when `node` is on PATH, and
-`ES_REGEX_REQUIRE_NODE=1` makes its absence a failure. A merge's run sets
+suite against V8 runs when a `node` with the pinned Node.js's V8 is on
+PATH, and `ES_REGEX_REQUIRE_NODE=1` makes its absence a failure. A merge's run sets
 both where the data and Node.js are installed.
 
 **Fuzzing** is coverage-guided, with libFuzzer through `libfuzzer-sys` only

@@ -434,9 +434,9 @@ fn run(store: &Path) -> (Counts, Vec<String>) {
     if v8.is_none() {
         assert!(
             std::env::var_os("ES_REGEX_REQUIRE_NODE").is_none_or(|v| v != "1"),
-            "node is not on PATH, and ES_REGEX_REQUIRE_NODE=1 requires it"
+            "no node with the pinned V8 on PATH, and ES_REGEX_REQUIRE_NODE=1 requires it"
         );
-        println!("node is not on PATH: the comparison with V8 skipped");
+        println!("no node with the pinned V8 on PATH: the comparison with V8 skipped");
     }
     // Whether a lookaround of each pattern decides some verdict.
     let mut decided_in = alloc::vec![false; compiled.len()];

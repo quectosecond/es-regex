@@ -36,14 +36,37 @@ pub enum Answer {
     Match(bool),
 }
 
-/// Whether `node` runs.
+/// The V8 the engine is compared with, by the start of its version, and its
+/// Unicode version: the pinned Node.js 22.22.2's. The lists of expected
+/// disagreements in `tests/node/` are exact for it, and another V8 has
+/// faults of its own: 13.6 (Node.js 24.24.0) finds that `^(?i:\u{178})$`
+/// does not match "\u{ff}", and that `^\u{178}$` with the flag `i` does.
+const V8: (&str, &str) = ("12.4.", "17.0");
+
+/// Whether V8 can be asked here ([`absent`] says why not).
 pub fn available() -> bool {
-    Command::new("node")
-        .arg("--version")
-        .stdout(Stdio::null())
+    absent().is_none()
+}
+
+/// Why V8 cannot be asked here, if it cannot: no `node` on `PATH`, or one
+/// with another V8 or other Unicode data than [`V8`].
+pub fn absent() -> Option<String> {
+    let versions = Command::new("node")
+        .args(["-p", "process.versions.v8 + ' ' + process.versions.unicode"])
         .stderr(Stdio::null())
-        .status()
-        .is_ok_and(|s| s.success())
+        .output();
+    let versions = match versions {
+        Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).trim().to_string(),
+        _ => return Some("node is not on PATH".to_string()),
+    };
+    let (v8, unicode) = versions.split_once(' ').unwrap_or((&versions, ""));
+    (!v8.starts_with(V8.0) || unicode != V8.1).then(|| {
+        format!(
+            "node on PATH has V8 {v8} with Unicode {unicode}, not the pinned Node.js 22.22.2's \
+             {}x with Unicode {}",
+            V8.0, V8.1
+        )
+    })
 }
 
 /// Asks V8 every query, in one run of the oracle; the answers are in the

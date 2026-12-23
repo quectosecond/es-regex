@@ -1027,7 +1027,8 @@ the texts as drafted and the working record with them, crates.io later.
 Changed for it: the draft marks taken out, the sentence that contributions
 are accepted under the same terms added to the README's "Licence" (as
 smalti-json's says), and, in `METRICS.md`, what a benchmark session read
-of the machine's use said in general words. No file under `src/` changed.
+of the machine's use said in general words. No file under `src/` changed
+for it.
 
 Done:
 - `docs/PRIOR-ART.md`'s claims tables revised to what may be claimed now
@@ -1135,6 +1136,20 @@ Done:
   comments and one `#[cfg(test)]` item changed from master. After it, only
   documentation changed. Master moved to the branch.
 
+- **CI's first run (2026-12-23, on the public repository's first commit):**
+  the 1.82 build, the `no_std` build and the lints passed; the tests on
+  stable (1.100.1) failed in two tests against V8. They took the runner's
+  own Node.js, 24.24.0 (V8 13.6), which gives 79 results otherwise than the
+  engine and the pinned V8 12.4, all in patterns with `(?i:`. Run here with
+  the same Node.js, the same 79 differ. The fault is V8 13.6's where it was
+  looked at: of six characters outside Latin-1, each against its Latin-1
+  counterpart under case folding, it finds no match with `(?i:`, and a match
+  with the flag `i`, or with a character outside Latin-1 after it in the
+  subject. Because the lists of expected disagreements are exact for the
+  pinned V8, the tests now take a `node` with that V8 and Unicode version
+  alone, and otherwise print a note and pass (`tests/common/node.rs`). The
+  library's code is unchanged.
+
 At publication, by the maintainer:
 - GitHub's private vulnerability reporting, enabled once the repository
   exists, as `SECURITY.md` names it as the route.
@@ -1229,8 +1244,9 @@ Node.js 22.22.2 (V8 12.4, ICU 78.2), Fedora 43's build
 `1:22.22.2-2.fc43`, with c-ares 1.34.5. It is installed offline in the
 build container from packages fetched on the host, each checked by its
 Fedora 43 signature and pinned by sha256 in `tools/fetch_node.sh`, which
-installs them so; any Node.js 22.22.2 on PATH serves the tests, though a
-build with another ICU can disagree where Unicode versions differ. The installed build was checked against the pinned packages
+installs them so; any Node.js on PATH with V8 12.4 and Unicode 17.0
+serves the tests, and any other is not taken (since 2026-12-23; CI's first
+run, "Publication"). The installed build was checked against the pinned packages
 on 2026-11-30 (signatures, header digests and files), so nothing was
 reinstalled; the distribution's updates repository drops a build once a
 newer one replaces it, so a re-fetch can fail, and the pin then moves

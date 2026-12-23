@@ -28,10 +28,11 @@
 //! strings (`test262-backref`). For a pattern with backreferences, the
 //! rungs are its product's.
 //!
-//! Runs only where `node` is on `PATH`: otherwise it prints a note and
-//! passes, unless `ES_REGEX_REQUIRE_NODE=1` is set, which makes a missing
-//! `node` a failure. The oracle is `tools/node_oracle.mjs`, run once for
-//! every query (`tests/common/node.rs`). Refusals by a limit are counted
+//! Runs only where `node` is on `PATH` and has the pinned Node.js's V8
+//! (`tests/common/node.rs`): otherwise it prints a note and passes, unless
+//! `ES_REGEX_REQUIRE_NODE=1` is set, which makes its absence a failure.
+//! The oracle is `tools/node_oracle.mjs`, run once for every query
+//! (`tests/common/node.rs`). Refusals by a limit are counted
 //! apart; a refusal as a backreference outside the bounded class
 //! ([`ErrorKind::Backreference`]) is a syntax verdict of "valid" (it comes
 //! only once the pattern has been parsed and lowered), with nothing for L3
@@ -634,13 +635,13 @@ fn node_required() -> bool {
 
 #[test]
 fn against_v8() {
-    if !node::available() {
+    if let Some(why) = node::absent() {
         assert!(
             !node_required(),
-            "node is not on PATH, and ES_REGEX_REQUIRE_NODE=1 requires it"
+            "{why}, and ES_REGEX_REQUIRE_NODE=1 requires it"
         );
         println!(
-            "node is not on PATH: the differential tests against V8 skipped \
+            "{why}: the differential tests against V8 skipped \
              (set ES_REGEX_REQUIRE_NODE=1 to make this a failure)"
         );
         return;
@@ -1123,12 +1124,12 @@ const UNCHANGED_BY_ASSIGNMENT: &[&str] = &[
 /// `tests/node/properties.txt` (whose entries must each still disagree).
 #[test]
 fn properties_against_v8() {
-    if !node::available() {
+    if let Some(why) = node::absent() {
         assert!(
             !node_required(),
-            "node is not on PATH, and ES_REGEX_REQUIRE_NODE=1 requires it"
+            "{why}, and ES_REGEX_REQUIRE_NODE=1 requires it"
         );
-        println!("node is not on PATH: the property values against V8 skipped");
+        println!("{why}: the property values against V8 skipped");
         return;
     }
     let spellings = crate::unicode::spellings();
@@ -1282,12 +1283,12 @@ fn properties_against_v8() {
 #[test]
 fn case_folding_against_v8() {
     use crate::unicode::codec;
-    if !node::available() {
+    if let Some(why) = node::absent() {
         assert!(
             !node_required(),
-            "node is not on PATH, and ES_REGEX_REQUIRE_NODE=1 requires it"
+            "{why}, and ES_REGEX_REQUIRE_NODE=1 requires it"
         );
-        println!("node is not on PATH: the case folding against V8 skipped");
+        println!("{why}: the case folding against V8 skipped");
         return;
     }
     // The folding classes from the engine's table: by folding, its members.

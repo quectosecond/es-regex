@@ -5,8 +5,9 @@
 # PLAN.md): they need the pinned Verus, vendored crates and a quiet machine.
 #
 # The downloaded data (test262, the JSON-Schema-Test-Suite, the Unicode
-# Character Database) and Node.js are not fetched here, so the tests that
-# need them print a note and pass; ES_REGEX_REQUIRE_DATA and
+# Character Database) and the pinned Node.js are not fetched here, so the
+# tests that need them print a note and pass (the runner's own Node.js has
+# another V8, which they do not take); ES_REGEX_REQUIRE_DATA and
 # ES_REGEX_REQUIRE_NODE stay unset. A merge's full run is local.
 #
 # rust-toolchain.toml pins 1.98.1 for the maintainers' runs. Every job here
