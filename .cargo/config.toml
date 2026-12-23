@@ -1,0 +1,4 @@
+# Nothing is fetched by cargo: the crate has no dependencies, and any crate a
+# test or benchmark crate needs is vendored by a fetch script first.
+[net]
+offline = true

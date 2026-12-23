@@ -1,0 +1,49 @@
+# The benchmark harness (PLAN.md, "Measurement" and stage E3; C2): es-regex
+# against the `regex` crate (the yardstick), regex-lite (the baseline), and,
+# as columns, the matcher json-schema-check had before es-regex, fancy-regex,
+# regress and perex. README.md says how it is run and what it measures.
+#
+# A SEPARATE package, not a workspace member and never a dependency of the
+# engine: the empty `[workspace]` keeps `cargo build` and `cargo test` at the
+# repository root from ever seeing these crates. Its dependencies come from
+# ../vendor/bench (tools/fetch_bench_deps.sh, each .crate checked against its
+# sha256) through .cargo/config.toml, never from the network; Cargo.lock pins
+# them.
+[workspace]
+
+[package]
+name = "es-regex-bench"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+es-regex = { path = ".." }
+# The yardstick: `jsonschema`'s engine for every pattern that needs no
+# backtracking. Default features (std, perf, unicode), as a caller gets it.
+regex = "=1.13.1"
+# The baseline: the engine behind json-schema-check's `ecma::Pattern` before
+# es-regex replaced it.
+regex-lite = "=0.1.9"
+# Columns: `jsonschema`'s default engine, which runs lookaround itself, and
+# two ECMAScript engines.
+fancy-regex = "=0.19.2"
+regress = "=0.12.0"
+perex = "=0.1.18"
+
+[lints.rust]
+# `--cfg es_regex_reference` compiles es-regex's reference matcher into the
+# library and the `check` command's comparison with it into this harness
+# (tools/bench.sh builds that binary in a target directory of its own; a
+# timed binary never has it).
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(es_regex_reference)'] }
+
+# The profile json-schema-check's harness times with (smalti-json's release
+# profile), for every engine alike; no `-C target-cpu=native`.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = 1

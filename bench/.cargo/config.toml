@@ -1,0 +1,12 @@
+# Every crates.io dependency comes from ../vendor/bench, which
+# tools/fetch_bench_deps.sh populated (each .crate checked against its
+# sha256). Nothing here touches the network, and the resolution cannot drift:
+# the versions are pinned by Cargo.lock.
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "../vendor/bench"
+
+[net]
+offline = true

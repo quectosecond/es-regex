@@ -1,0 +1,66 @@
+# Coverage-guided fuzzing for es-regex (PLAN.md, "Testing"; C1). Build and run
+# it with tools/fuzz.sh, which sets the instrumentation flags and the cfgs
+# that compile the reference matcher and the step counters into the engine;
+# see fuzz/README.md.
+#
+# A SEPARATE package, not a workspace member and not a dependency of
+# es-regex, and the empty `[workspace]` below is what keeps it that way:
+# `cargo test` and `cargo build` at the repository root still pull nothing.
+# Its dependencies (libfuzzer-sys and its tree, fetched by
+# tools/fetch_fuzz_deps.sh into ../vendor/fuzz) come from that directory
+# through .cargo/config.toml, never from the network; Cargo.lock pins them.
+[workspace]
+
+[package]
+name = "es-regex-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+es-regex = { path = ".." }
+# `default-features` keeps `link_libfuzzer` (its build script compiles
+# libFuzzer's C++ sources with cc). Its `arbitrary` (re-exported) reads the
+# generator's choices from the input; `arbitrary-derive` stays off.
+libfuzzer-sys = "0.4.13"
+
+# tools/fuzz.sh builds with --release: optimised like cargo-fuzz's default,
+# with debug assertions and overflow checks on (cargo-fuzz's `-a`), for the
+# engine too, so that an arithmetic overflow is a crash.
+[profile.release]
+opt-level = 3
+debug = "line-tables-only"
+debug-assertions = true
+overflow-checks = true
+codegen-units = 1
+
+[[bin]]
+name = "parse"
+path = "fuzz_targets/parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "differential"
+path = "fuzz_targets/differential.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bound"
+path = "fuzz_targets/bound.rs"
+test = false
+doc = false
+bench = false
+
+# Not a fuzz target: writes the starting corpus from the test suites'
+# patterns (tools/fuzz.sh seed). Built without instrumentation.
+[[bin]]
+name = "seedgen"
+path = "src/bin/seedgen.rs"
+test = false
+doc = false
+bench = false

@@ -1,0 +1,88 @@
+# Continuous integration (PLAN.md, "Publication").
+# Deliberately small: the tests, the no_std build, a build on the lowest
+# compiler the source might build on, clippy, rustfmt and rustdoc, on Linux.
+# The Verus proof, fuzzing and benchmarks are NOT run here (AGENTS.md,
+# PLAN.md): they need the pinned Verus, vendored crates and a quiet machine.
+#
+# The downloaded data (test262, the JSON-Schema-Test-Suite, the Unicode
+# Character Database) and Node.js are not fetched here, so the tests that
+# need them print a note and pass; ES_REGEX_REQUIRE_DATA and
+# ES_REGEX_REQUIRE_NODE stay unset. A merge's full run is local.
+#
+# rust-toolchain.toml pins 1.98.1 for the maintainers' runs. Every job here
+# sets RUSTUP_TOOLCHAIN, which takes precedence over that file.
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: test (stable)
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: rustup toolchain install stable --profile minimal
+      # The doctests run too: the crate documentation's example.
+      - run: cargo test --release
+
+  no_std:
+    name: no_std (thumbv7em-none-eabi)
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain and target
+        run: rustup toolchain install stable --profile minimal --target thumbv7em-none-eabi
+      - run: cargo build --lib --release --target thumbv7em-none-eabi
+
+  # 1.82 is the lowest compiler the source might build on
+  # (`Option::is_none_or`; `core::error::Error` needs 1.81), and no release
+  # below 1.98.1 has built it yet: this job checks it. No `rust-version` is
+  # declared until it passes; then the manifest declares it and this job
+  # reads it from there (PLAN.md, "Publication").
+  msrv:
+    name: MSRV build (lib, 1.82)
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: "1.82"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: rustup toolchain install 1.82 --profile minimal
+      - run: cargo build --lib --release
+
+  # Lints, formatting and rustdoc on the pinned 1.98.1, where the tree is kept
+  # clean (AGENTS.md); a newer clippy or rustfmt can add lints or move code.
+  clippy:
+    name: clippy, rustfmt and rustdoc (1.98.1)
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: "1.98.1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: rustup toolchain install 1.98.1 --profile minimal --component clippy --component rustfmt
+      - run: cargo clippy --release --all-targets -- -D warnings
+      - run: cargo fmt --check
+      # fuzz/ is its own package, built from crates vendored locally (not in
+      # git), so its files are checked with rustfmt directly.
+      - run: rustfmt --check --edition 2021 $(git ls-files 'fuzz/*.rs')
+      # tools/ucd-gen has no dependencies. Its --check (the committed tables
+      # equal what the pinned Unicode files give) needs the data: local only.
+      - run: cargo fmt --check --manifest-path tools/ucd-gen/Cargo.toml
+      - run: cargo doc --no-deps
+        env:
+          RUSTDOCFLAGS: "-D warnings"

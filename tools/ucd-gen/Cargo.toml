@@ -1,0 +1,19 @@
+[package]
+name = "ucd-gen"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Generates es-regex's Unicode tables (src/unicode/tables.rs) from the pinned Unicode Character Database files."
+
+# A tool, not part of the engine: its own crate, no dependencies. Its
+# `src/gen.rs` is also compiled into the engine's tests, which regenerate
+# the tables in memory and compare them with the committed file.
+[dependencies]
+
+[workspace]
+
+[lints.rust]
+# `src/set.rs`, compiled into this tool too, carries the engine's proof
+# annotations behind `cfg(verus_keep_ghost)`, which only the verifier sets
+# (`docs/VERIFICATION.md`).
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }

@@ -1,0 +1,16 @@
+# Differences from V8 (Node.js 22.22.2, V8 12.4, ICU 78.2, Unicode 17.0, through
+# tools/node_oracle.mjs)
+# in property values, that src/node_differential.rs's properties_against_v8
+# expects, each with its reason. One per line: `kind<TAB>pattern<TAB>flags<TAB>subject
+# # reason`, kind `syntax` (the subject `-`) or `property`, the pattern and the
+# subject as JSON strings in ASCII, the flags `-`. A difference on a code point
+# that V8 finds unassigned and Unicode 17.0.0 assigns is counted, not listed.
+# The test fails if a difference is not listed, and if an entry matches none.
+syntax	"^\\p{sc=Hrkt}$"	-	- # V8 12.4 refuses Katakana_Or_Hiragana (Hrkt), a Script value PropertyValueAliases.txt lists, which §22.2.2.9.8 requires implementations to support; no code point has it as its Script, and none of Script_Extensions in 17.0.0; test262 does not test it; the engine follows the specification (an empty set)
+syntax	"^\\p{sc=Katakana_Or_Hiragana}$"	-	- # V8 12.4 refuses Katakana_Or_Hiragana (Hrkt), a Script value PropertyValueAliases.txt lists, which §22.2.2.9.8 requires implementations to support; no code point has it as its Script, and none of Script_Extensions in 17.0.0; test262 does not test it; the engine follows the specification (an empty set)
+syntax	"^\\p{Script_Extensions=Hrkt}$"	-	- # V8 12.4 refuses Katakana_Or_Hiragana (Hrkt), a Script value PropertyValueAliases.txt lists, which §22.2.2.9.8 requires implementations to support; no code point has it as its Script, and none of Script_Extensions in 17.0.0; test262 does not test it; the engine follows the specification (an empty set)
+syntax	"^\\p{Script_Extensions=Katakana_Or_Hiragana}$"	-	- # V8 12.4 refuses Katakana_Or_Hiragana (Hrkt), a Script value PropertyValueAliases.txt lists, which §22.2.2.9.8 requires implementations to support; no code point has it as its Script, and none of Script_Extensions in 17.0.0; test262 does not test it; the engine follows the specification (an empty set)
+syntax	"^\\p{Script=Hrkt}$"	-	- # V8 12.4 refuses Katakana_Or_Hiragana (Hrkt), a Script value PropertyValueAliases.txt lists, which §22.2.2.9.8 requires implementations to support; no code point has it as its Script, and none of Script_Extensions in 17.0.0; test262 does not test it; the engine follows the specification (an empty set)
+syntax	"^\\p{Script=Katakana_Or_Hiragana}$"	-	- # V8 12.4 refuses Katakana_Or_Hiragana (Hrkt), a Script value PropertyValueAliases.txt lists, which §22.2.2.9.8 requires implementations to support; no code point has it as its Script, and none of Script_Extensions in 17.0.0; test262 does not test it; the engine follows the specification (an empty set)
+syntax	"^\\p{scx=Hrkt}$"	-	- # V8 12.4 refuses Katakana_Or_Hiragana (Hrkt), a Script value PropertyValueAliases.txt lists, which §22.2.2.9.8 requires implementations to support; no code point has it as its Script, and none of Script_Extensions in 17.0.0; test262 does not test it; the engine follows the specification (an empty set)
+syntax	"^\\p{scx=Katakana_Or_Hiragana}$"	-	- # V8 12.4 refuses Katakana_Or_Hiragana (Hrkt), a Script value PropertyValueAliases.txt lists, which §22.2.2.9.8 requires implementations to support; no code point has it as its Script, and none of Script_Extensions in 17.0.0; test262 does not test it; the engine follows the specification (an empty set)

@@ -1,0 +1,50 @@
+[package]
+# The name the maintainer chose (2026-11-07; PLAN.md, Decisions). The working
+# name, ecma-regex, was taken on crates.io.
+name = "es-regex"
+version = "0.1.0"
+edition = "2021"
+# Published on GitHub first; crates.io later, a decision of its own (PLAN.md,
+# Decisions, 2026-11-30 and 2026-12-04). No `rust-version` yet: none is
+# declared until CI's job on 1.82 (the oldest compiler the source can need:
+# `Option::is_none_or`) has passed (PLAN.md, "Publication").
+publish = false
+description = "An ECMA-262 regular-expression engine in safe Rust, for JSON Schema's `pattern`."
+# As smalti-json (the maintainer, 2026-11-07), and Unicode-3.0 for the
+# generated Unicode tables (src/unicode/tables.rs, derived from the Unicode
+# Character Database), which carry the notice it requires (LICENSE-UNICODE).
+license = "(MIT OR Apache-2.0) AND Unicode-3.0"
+repository = "https://github.com/quectosecond/es-regex"
+# What a package holds, as smalti-json's manifest lists its own: the source,
+# the licences and notices, and the user documents the README links to. Not
+# the tests, the tools, the fuzz and bench crates or the working record.
+include = [
+    "/src/**/*.rs",
+    "/Cargo.toml",
+    "/LICENSE-APACHE",
+    "/LICENSE-MIT",
+    "/LICENSE-UNICODE",
+    "/README.md",
+    "/THIRD-PARTY-NOTICES.md",
+    "/SECURITY.md",
+    "/ARCHITECTURE.md",
+    "/docs/VERIFICATION.md",
+]
+keywords = ["regex", "ecmascript", "javascript", "json-schema", "no-std"]
+categories = ["text-processing", "no-std"]
+
+[dependencies]
+# None, and intended to stay so: a zero-`unsafe` guarantee means something
+# only when it holds transitively (AGENTS.md, "Dependencies"). Crates used to
+# test or measure against other engines live in crates of their own.
+
+[lints.rust]
+# `--cfg es_regex_reference` compiles the reference matcher
+# (`src/reference.rs`, ECMA-262's pattern semantics transcribed) into the
+# library, for the fuzz crate's oracle; the crate's own tests have it anyway.
+# `--cfg es_regex_fuzzing` compiles `src/fuzzing.rs`, every rung of a pattern
+# with its step counter, for the fuzz crate's other oracles. `tools/fuzz.sh`
+# sets both; a default build sets neither. `verus_keep_ghost` is set only by
+# the verifier (`tools/verus.sh`, `docs/VERIFICATION.md`): the proof's
+# annotations, erased by plain rustc.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(es_regex_reference)', 'cfg(es_regex_fuzzing)', 'cfg(verus_keep_ghost)'] }

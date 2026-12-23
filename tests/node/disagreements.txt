@@ -1,0 +1,12 @@
+# Disagreements with V8 (Node.js 22.22.2, V8 12.4, ICU 78.2, Unicode 17.0, through
+# tools/node_oracle.mjs) that src/node_differential.rs expects, each with its
+# reason. One per line: `kind<TAB>pattern<TAB>flags<TAB>subject # reason`,
+# kind one of syntax, l3, l1, l0, reference; the pattern and the subject as JSON
+# strings in ASCII (`-` for no subject), the flags `m`, `s`, `ms` or `-`.
+# The test fails if a disagreement is not listed, and if an entry matches
+# no disagreement.
+l3	"\\B"	m	"1\ud801\udc00b" # V8 12.4 tries a start between the two surrogates of U+10400 (code unit 2), where `\B` sees two non-word units; under u, RegExpBuiltinExec never starts there (inputIndex counts code points and AdvanceStringIndex steps over the pair), and every code-point boundary of "1", U+10400, "b" is a word boundary, so no match. The fault does not depend on `m`: V8 12.4 (Node.js 22.19.0) also answers true for `/\B/u` without `m` on this subject, with the match at index 2
+reference	"\\B"	m	"1\ud801\udc00b" # as the l3 entry: a V8 12.4 start inside a surrogate pair
+l1	"\\B"	m	"1\ud801\udc00b" # as the l3 entry: L1 decides the boundaries L3 visits, so the same V8 12.4 start inside a surrogate pair
+l3	"(?!\\w\\W\\W*)(?<!\\d*[^])"	-	"b\u000a\u000aababba1bb1abb\u00e9a\u00e9ab\u00e9\u00e9\u000a1a\ud801\udc00\u00e9\u000aba\u00e9aaba\u000ab\u00e9b  \u000aba\ud801\udc00b \u000ab\ud801\udc00\ud801\udc00\u000aaa bbbb \u00e9\ud801\udc00ba\ud801\udc00abaa\ud801\udc00 aa\u00e9\u00e9 a\u000aa\u00e9b \u00e9\u00e9aaaabaa" # V8 12.4 starts a match between the two surrogates of a U+10400 (code unit 27), where the lookbehind finds no code point before it and the lookahead no word character after; under u, RegExpBuiltinExec never starts there (as for the `\B` entries above), and at every code-point boundary but 0 the negative lookbehind fails, its `[^]` matching the code point before, while at 0 the negative lookahead fails, the subject opening with a word character and two that are not (`b` and two line feeds): no match
+l3	"(?!\\w\\W\\W*)(?<!\\d*[^])"	-	"a\u000a a\u000aa\u000ab\u000aab\u00e9ab\ud801\udc00a\ud801\udc00a abab\u00e9\ud801\udc00aab\u00e9bba bb \u00e9bba11\ud801\udc00b1babbb\u000a\u00e9bbabaaab\ud801\udc00a\u00e91b a\u000aaab\u00e9bbab\ud801\udc001b\u00e9aa aab\ud801\udc00\u00e9" # as the entry above, with the V8 12.4 start between the surrogates of a U+10400 at code unit 15, and the subject opening with `a`, a line feed and a space

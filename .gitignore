@@ -1,0 +1,28 @@
+/target/
+Cargo.lock
+/tools/*/target/
+# Downloaded data (test262, the Unicode Character Database, reference
+# corpora) and vendored crates: other people's content, never committed.
+/data/
+/vendor/
+# The maintainer's machine rules and tool state: local only.
+/CLAUDE.local.md
+# A machine's settings for the tools (tools/runner.sh).
+/tools/runner.local
+/.claude/
+# The fuzz crate (fuzz/README.md): its builds, the working corpus (grown
+# from the test suites' third-party patterns) and anything libFuzzer writes.
+# Its lock file pins the vendored tree and is committed.
+/fuzz/target/
+/fuzz/target-tools/
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz/logs/
+/fuzz/fuzz-*.log
+!/fuzz/Cargo.lock
+# The benchmark crate (bench/README.md): its builds (one target directory
+# per layout) and its binaries and sessions. Its lock file pins the vendored
+# tree and is committed.
+/bench/target*/
+/bench/out/
+!/bench/Cargo.lock

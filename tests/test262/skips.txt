@@ -1,0 +1,7 @@
+# Cases of test262 (the commit in data/test262/COMMIT) that
+# tests/test262_syntax.rs decides but this engine does not pass, each with
+# its reason. One per line: `path [pattern] # reason`, the path relative to
+# data/test262/, the pattern as the test writes it after string decoding,
+# with control characters and U+2028/U+2029 written \u{...}.
+# tests/test262_syntax.rs fails if a listed case passes or if an entry
+# matches no case.

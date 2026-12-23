@@ -1,0 +1,11 @@
+[package]
+name = "pattern-census"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Counts the ECMA-262 pattern features that JSON schemas use (docs/prior-art/pattern_census.md)."
+
+# A tool, not part of the engine: its own crate, no dependencies.
+[dependencies]
+
+[workspace]

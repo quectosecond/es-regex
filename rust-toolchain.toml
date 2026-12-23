@@ -1,0 +1,10 @@
+# es-regex's compiler, pinned so that every build and measurement names it:
+# the compiler the JSON Schema validator it was written for pins, so that the
+# engine was built and measured as that validator uses it. A version, not
+# `stable`: compiler versions alone move such measurements by tens of percent
+# (smalti-json, round eighty-two). A move is a scheduled, measured round of
+# its own (PLAN.md, Decisions, 2026-12-04), never by `rustup update`.
+[toolchain]
+channel = "1.98.1"
+components = ["rustfmt", "clippy"]
+targets = ["x86_64-unknown-linux-gnu", "thumbv7em-none-eabi"]

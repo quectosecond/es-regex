@@ -1,0 +1,6 @@
+# Differences from V8 (Node.js 22.22.2, V8 12.4, ICU 78.2, Unicode 17.0,
+# through tools/node_oracle.mjs) in simple case folding under `u` with `i`,
+# that src/node_differential.rs's case_folding_against_v8 expects, each with
+# its reason. One per line: `fold<TAB>pattern<TAB>flags<TAB>subject # reason`,
+# the pattern and the subject as JSON strings in ASCII, the flags `-`. The
+# test fails if a difference is not listed, and if an entry matches none.
